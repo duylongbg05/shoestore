@@ -5,14 +5,14 @@ session_start();
 <!-- Navbar -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
   <div class="container">
-    <a class="navbar-brand fw-bold" href="index.php"><i class="bi bi-bag-check"></i> Shoe Store</a>
+    <a class="navbar-brand fw-bold" href="./"><i class="bi bi-bag-check"></i> Shoe Store</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <div class="collapse navbar-collapse" id="navbarNav">
       <ul class="navbar-nav me-auto">
-        <li class="nav-item"><a class="nav-link active" href="index.php">Trang chủ</a></li>
+        <li class="nav-item"><a class="nav-link active" href="./">Trang chủ</a></li>
         <li class="nav-item"><a class="nav-link" href="products.php">Sản phẩm</a></li>
         <li class="nav-item"><a class="nav-link" href="cart.php">Giỏ hàng</a></li>
         <li class="nav-item"><a class="nav-link" href="about.php">Giới thiệu</a></li>

@@ -1,6 +1,6 @@
 <?php
 session_start();
-include("../includes/db.php");
+include("../configs/db.php");
 
 // Nếu chưa đăng nhập thì quay về login
 if (!isset($_SESSION['username'])) {
@@ -17,12 +17,12 @@ $user = $stmt->get_result()->fetch_assoc();
 
 $msg = "";
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
-    $password = trim($_POST['password']);
+    $day_of_birth = trim($_POST['day_of_birth']);
     $phone    = trim($_POST['phone']);
     $address  = trim($_POST['address']);
 
     $stmt = $conn->prepare("UPDATE users SET password=?, phone=?, address=? WHERE email=?");
-    $stmt->bind_param("ssss", $password, $phone, $address, $email);
+    $stmt->bind_param("ssss", $day_of_birth, $phone, $address, $email);
     if ($stmt->execute()) {
         $msg = "Cập nhật thành công!";
     } else {
@@ -38,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
+  <?php include("../layout/header.php") ?>
 <div class="container my-5" style="max-width:600px;">
   <div class="card shadow p-4">
     <h3 class="mb-3">👤 Tài khoản của tôi</h3>
@@ -49,8 +50,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         <input type="text" class="form-control" value="<?= $user['email'] ?>" disabled>
       </div>
       <div class="mb-3">
-        <label>Mật khẩu</label>
-        <input type="password" name="password" value="<?= $user['password'] ?>" class="form-control" required>
+        <label>Ngày sinh</label>
+        <input type="date" name="day_of_birth" value="<?= $user['day_of_birth'] ?>" class="form-control" required>
       </div>
       <div class="mb-3">
         <label>Số điện thoại</label>
@@ -67,5 +68,6 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     <a href="../logout.php" class="btn btn-outline-danger w-100 mt-2">🚪 Đăng xuất</a>
   </div>
 </div>
+  <?php include("../layout/footer.php") ?>
 </body>
 </html>

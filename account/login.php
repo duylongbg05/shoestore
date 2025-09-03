@@ -38,6 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
+  <?php include("../layout/header.php") ?>
 <div class="container d-flex justify-content-center align-items-center" style="height:100vh;">
   <div class="card shadow p-4" style="width:400px;">
     <h3 class="text-center">🔑 Đăng nhập</h3>
@@ -56,5 +57,6 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     </form>
   </div>
 </div>
+<?php include("../layout/footer.php") ?>
 </body>
 </html>
