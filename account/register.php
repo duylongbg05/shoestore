@@ -1,6 +1,6 @@
 <?php
 session_start();
-include("../includes/db.php");
+include("../configs/db.php");
 
 // Nếu đã đăng nhập thì quay về
 if (isset($_SESSION['username'])) {
@@ -10,6 +10,8 @@ if (isset($_SESSION['username'])) {
 
 $error = "";
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
+    $full_name = trim($_POST['full_name']);
+    $day_of_birth = $_POST['day_of_birth'];
     $email = trim($_POST['email']);
     $password = trim($_POST['password']);
     $confirm = trim($_POST['confirm']);
@@ -27,11 +29,14 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             $error = "Email đã tồn tại!";
         } else {
             // thêm user mới
-            $stmt = $conn->prepare("INSERT INTO users (email, password, role) VALUES (?, ?, 'user')");
-            $stmt->bind_param("ss", $email, $password); // bạn có thể đổi sang password_hash() để bảo mật
+            $stmt = $conn->prepare("INSERT INTO users (full_name, day_of_birth, email, password, role) VALUES (?, ?, ?, ?, 'user')");
+            // password nên hash để bảo mật
+            $stmt->bind_param("ssss", $full_name, $day_of_birth, $email, $password);
             if ($stmt->execute()) {
                 $_SESSION['username'] = $email;
                 $_SESSION['role'] = "user";
+                $_SESSION['full_name'] = $full_name;
+                $_SESSION['day_of_birth'] = $day_of_birth;
                 header("Location: ../index.php");
                 exit;
             } else {
@@ -57,6 +62,14 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
       <div class="mb-3">
         <label>Email</label>
         <input type="email" name="email" class="form-control" required>
+      </div>
+       <div class="mb-3">
+        <label>Họ và Tên</label>
+        <input type="text" name="full_name" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label>Ngày sinh</label>
+        <input type="date" name="day_of_birth" class="form-control" required>
       </div>
       <div class="mb-3">
         <label>Mật khẩu</label>

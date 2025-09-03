@@ -1,6 +1,6 @@
 <?php
 session_start();
-include("../includes/db.php");
+include("../configs/db.php");
 
 // Nếu đã đăng nhập thì chuyển về trang chủ
 if (isset($_SESSION['username'])) {
@@ -21,6 +21,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     if ($user && $user['password'] == $password) {
         $_SESSION['username'] = $user['email'];
         $_SESSION['role'] = $user['role']; // admin hoặc user
+        $_SESSION['full_name'] = $user['full_name'];
+        $_SESSION['day_of_birth'] = $user['day_of_birth'];
         header("Location: ../index.php");
         exit;
     } else {
