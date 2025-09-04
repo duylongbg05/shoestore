@@ -1,5 +1,6 @@
 <?php
 session_start();
+include("../configs/db.php");
 
 // Thêm vào đầu file sau session_start()
 $discount = 0;
@@ -36,7 +37,7 @@ if (isset($_SESSION['coupon'])) {
     $coupon_code = $_SESSION['coupon']['code'];
 }
 
-include("includes/db.php");
+include("../configs/db.php");
 
 // Khởi tạo giỏ hàng nếu chưa có
 if (!isset($_SESSION['cart'])) {

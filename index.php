@@ -55,12 +55,12 @@
 
 <!-- Sản phẩm nổi bật -->
 <div class="container my-5">
-  <h2 class="text-center mb-4">🔥 Sản phẩm nổi bật</h2>
+  <h2 class="text-center mb-4">🔥 SẢN PHẨM HOT NHẤT </h2>
   <div class="row g-4">
 
     <div class="col-md-3 col-sm-6">
       <div class="card product-card">
-        <img src="https://via.placeholder.com/300x200" class="card-img-top product-img">
+        <img src="https://i.pinimg.com/1200x/a8/a6/22/a8a622c06e8f762050a4fe285aa985ca.jpg" class="card-img-top product-img">
         <div class="card-body text-center">
           <h5 class="card-title">Sneaker Trắng</h5>
           <p class="text-danger fw-bold">1,200,000 VND</p>
@@ -73,6 +73,75 @@
   </div>
 </div>
 
+
+<?php
+// Mảng các tiêu đề muốn hiển thị động
+$titles = ["DEAL NGON", "BÁN CHẠY", "MỚI VỀ", "GIÁ SỐC"];
+?>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Sản phẩm nổi bật</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    h2 {
+      font-size: 32px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    .highlight {
+      color: red;
+    }
+    .typing {
+      display: inline-block;
+      border-right: 2px solid black;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+<div class="container my-5 text-center">
+  <h2> SẢN PHẨM <span id="dynamic" class="highlight typing"></span></h2>
+</div>
+
+<script>
+  // Lấy danh sách từ PHP ra JS
+  let titles = <?php echo json_encode($titles); ?>;
+  let index = 0;
+  let element = document.getElementById("dynamic");
+  let speed = 100; // tốc độ gõ
+  let eraseSpeed = 50; // tốc độ xóa
+  let delay = 1000; // thời gian dừng giữa các từ
+
+  function typeText(text, i) {
+    if (i < text.length) {
+      element.innerHTML = text.substring(0, i+1);
+      setTimeout(() => typeText(text, i+1), speed);
+    } else {
+      setTimeout(() => eraseText(text, text.length - 1), delay);
+    }
+  }
+
+  function eraseText(text, i) {
+    if (i >= 0) {
+      element.innerHTML = text.substring(0, i);
+      setTimeout(() => eraseText(text, i-1), eraseSpeed);
+    } else {
+      index = (index + 1) % titles.length;
+      typeText(titles[index], 0);
+    }
+  }
+
+  // Bắt đầu hiệu ứng
+  typeText(titles[index], 0);
+</script>
+</body>
+</html>
+
+
+<link rel="stylesheet" href="../assets/css/style.css">
 <?php include("layout/footer.php") ?>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>

@@ -1,6 +1,6 @@
 <?php
 session_start();
-include("../includes/db.php");
+include("../configs/db.php");
 
 // Kiểm tra quyền admin
 if (!isset($_SESSION['admin'])) {

@@ -14,9 +14,9 @@ session_start();
       <ul class="navbar-nav me-auto">
         <li class="nav-item"><a class="nav-link active" href="./">Trang chủ</a></li>
         <li class="nav-item"><a class="nav-link" href="products.php">Sản phẩm</a></li>
-        <li class="nav-item"><a class="nav-link" href="cart.php">Giỏ hàng</a></li>
-        <li class="nav-item"><a class="nav-link" href="about.php">Giới thiệu</a></li>
-        <li class="nav-item"><a class="nav-link" href="contact.php">Liên hệ</a></li>
+        <li class="nav-item"><a class="nav-link" href="account/cart.php">Giỏ hàng</a></li>
+        <li class="nav-item"><a class="nav-link" href="functions/about.php">Giới thiệu</a></li>
+        <li class="nav-item"><a class="nav-link" href="functions/contact.php">Liên hệ</a></li>
       </ul>
 
       <!-- Tìm kiếm -->
@@ -38,6 +38,29 @@ session_start();
               <li><a class="dropdown-item" href="account/logout.php">Đăng xuất</a></li>
             </ul>
           <?php else: ?>
+            
+             <!-- Chức năng admin -->
+            <ul class="navbar-nav ms-auto">
+  <?php if(isset($_SESSION['username'])): ?>
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+        <i class="bi bi-person"></i> <?= $_SESSION['username'] ?>
+      </a>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="account/profile.php">👤 Thông tin cá nhân</a></li>
+        <li><a class="dropdown-item" href="account/orders.php">📦 Đơn hàng</a></li>
+        <?php if($_SESSION['role'] === 'admin'): ?>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="admin/dashboard.php">⚙️ Quản trị Admin</a></li>
+        <?php endif; ?>
+        <li><a class="dropdown-item" href="account/logout.php">🚪 Đăng xuất</a></li>
+      </ul>
+    </li>
+  <?php else: ?>
+    <li class="nav-item"><a class="nav-link" href="account/login.php">🔑 Đăng nhập</a></li>
+  <?php endif; ?>
+</ul>
+
             <!-- Khi chưa đăng nhập -->
             <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
               <i class="bi bi-person"></i> Tài khoản

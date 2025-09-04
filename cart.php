@@ -1,6 +1,6 @@
 <?php
 session_start();
-include("includes/db.php");
+include("configs/db.php");
 
 // Khởi tạo giỏ
 if (!isset($_SESSION['cart'])) $_SESSION['cart'] = [];

@@ -1,6 +1,6 @@
 <?php
 session_start();
-include("includes/db.php");
+include("../configs/db.php");
 
 // Lấy sản phẩm (có join danh mục và thương hiệu)
 $limit = 8; // số sản phẩm mỗi trang

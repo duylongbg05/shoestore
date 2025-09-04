@@ -1,6 +1,6 @@
 <?php
 session_start();
-include("includes/db.php");
+include("configs/db.php");
 
 // Lấy ID sản phẩm
 if (!isset($_GET['id'])) {

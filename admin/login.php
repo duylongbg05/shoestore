@@ -4,6 +4,11 @@ if (!isset($_SESSION['admin'])) {
     header("Location: login.php");
     exit;
 }
+
+$_SESSION['user_id'] = $user['id'];
+$_SESSION['username'] = $user['username'];
+$_SESSION['role'] = $user['role']; // lưu quyền
+
 ?>
 <!DOCTYPE html>
 <html lang="vi">
