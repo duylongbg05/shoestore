@@ -1,11 +1,15 @@
+<head>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
+  <link href="assets/css/style.css" rel="stylesheet">
+</head>
+<body>
 <?php include("../layout/header.php"); ?>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
-<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-
 <div class="about-page">
 
   <!-- Hero Section -->
-  <section class="hero text-white text-center d-flex align-items-center justify-content-center" style="background: url('assets/images/about-banner.jpg') center/cover; height: 60vh;">
+  <section class="hero text-white text-center d-flex align-items-center justify-content-center" style="background: url('../images/banner.jpg') center/cover; height: 60vh;">
     <div data-aos="fade-up">
       <h1 class="fw-bold">Chào mừng đến với <span class="text-warning">ShoeStore</span></h1>
       <p class="lead">Thời trang - Phong cách - Đẳng cấp</p>
@@ -57,35 +61,39 @@
       <div class="row g-4">
         <div class="col-md-3 text-center" data-aos="flip-left">
           <div class="card border-0">
-            <img src="images/banner.jpg" class="rounded-circle mx-auto" width="140" height="140">
-            <h6 class="mt-2">Nguyễn Văn A</h6>
+            <img src="../images/long.jpg" class="rounded-circle mx-auto" width="140" height="140">
+            <h6 class="mt-2">Triệu Tài Long</h6>
             <small>CEO & Founder</small>
             <div>
               <a href="#" class="text-dark me-2"><i class="bi bi-facebook"></i></a>
-              <a href="#" class="text-dark"><i class="bi bi-instagram"></i></a>
+              <a href="#" class="text-dark me-2"><i class="bi bi-instagram"></i></a>
+              <a href="#" class="text-dark"><i class="bi bi-telegram"></i></a>
             </div>
           </div>
         </div>
         <div class="col-md-3 text-center" data-aos="flip-left" data-aos-delay="100">
           <div class="card border-0">
-            <img src="assets/images/team2.jpg" class="rounded-circle mx-auto" width="140" height="140">
-            <h6 class="mt-2">Trần Thị B</h6>
+            <img src="../images/hoai.jpg" class="rounded-circle mx-auto" width="140" height="140">
+            <h6 class="mt-2">Nguyễn Thị Thu Hoài</h6>
             <small>Quản lý</small>
           </div>
+          <a href="#" class="text-dark"><i class="bi bi-facebook"></i></a>
         </div>
         <div class="col-md-3 text-center" data-aos="flip-left" data-aos-delay="200">
           <div class="card border-0">
-            <img src="assets/images/team3.jpg" class="rounded-circle mx-auto" width="140" height="140">
-            <h6 class="mt-2">Lê Văn C</h6>
-            <small>Thiết kế</small>
+            <img src="../images/thuong.jpg" class="rounded-circle mx-auto" width="140" height="140">
+            <h6 class="mt-2">Trần Văn Thượng</h6>
+            <small> PM & Developer </small>
           </div>
+           <a href="#" class="text-dark"><i class="bi bi-telegram"></i></a>
         </div>
         <div class="col-md-3 text-center" data-aos="flip-left" data-aos-delay="300">
           <div class="card border-0">
-            <img src="assets/images/team4.jpg" class="rounded-circle mx-auto" width="140" height="140">
-            <h6 class="mt-2">Phạm Thị D</h6>
+            <img src="../images/manh.jpg" class="rounded-circle mx-auto" width="140" height="140">
+            <h6 class="mt-2">Vi Văn Mạnh</h6>
             <small>CSKH</small>
           </div>
+          <a href="#" class="text-dark"><i class="bi bi-telegram"></i></a>
         </div>
       </div>
     </section>
@@ -146,8 +154,9 @@
 
   </div>
 </div>
-
+<?php include("../layout/footer.php"); ?>
 <!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
 <script>
   AOS.init();
@@ -170,5 +179,4 @@
     updateCounter();
   });
 </script>
-
-<?php include("../layout/footer.php"); ?>
+</body>

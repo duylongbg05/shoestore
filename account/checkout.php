@@ -1,72 +1,77 @@
 <?php
 session_start();
-include("configs/db.php");
+include("../configs/db.php");
 
-// Nếu chưa đăng nhập → yêu cầu login
+// Kiểm tra giỏ hàng
+if (!isset($_SESSION['cart']) || empty($_SESSION['cart'])) {
+    header("Location: ../account/checkout.php");
+    exit;
+}
+
+// Nếu chưa đăng nhập thì chuyển qua login
 if (!isset($_SESSION['username'])) {
-    header("Location: account/login.php");
+    header("Location: login.php");
     exit;
 }
 
-// Nếu giỏ hàng trống
-if (empty($_SESSION['cart'])) {
-    header("Location: cart.php");
-    exit;
-}
+$user_id    = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : null;
+$full_name  = isset($_SESSION['full_name']) ? $_SESSION['full_name'] : '';
+$email      = isset($_SESSION['email']) ? $_SESSION['email'] : '';
 
-// Lấy thông tin user
-$email = $_SESSION['username'];
-$stmt = $conn->prepare("SELECT * FROM users WHERE email=? LIMIT 1");
-$stmt->bind_param("s", $email);
-$stmt->execute();
-$user = $stmt->get_result()->fetch_assoc();
+// Xử lý đặt hàng
+if (isset($_POST['checkout'])) {
+    $address = $_POST['address'];
+    $phone   = $_POST['phone'];
+    $payment = $_POST['payment'];
 
-$error = "";
-$success = "";
-
-if ($_SERVER['REQUEST_METHOD'] == "POST") {
-    $phone   = trim($_POST['phone']);
-    $address = trim($_POST['address']);
-    $payment = $_POST['payment']; // COD hoặc Online
-
-    // Tính tổng tiền
+    // Tính tổng
     $total = 0;
     foreach ($_SESSION['cart'] as $id => $qty) {
         $stmt = $conn->prepare("SELECT price FROM products WHERE id=?");
         $stmt->bind_param("i", $id);
         $stmt->execute();
-        $product = $stmt->get_result()->fetch_assoc();
-        $total += $product['price'] * $qty;
+        $p = $stmt->get_result()->fetch_assoc();
+        $subtotal = $p['price'] * $qty;
+        $total += $subtotal;
     }
 
-    // Thêm vào bảng orders
-    $stmt = $conn->prepare("INSERT INTO orders (user_id, total, status) VALUES (?, ?, 'Chờ duyệt')");
-    $stmt->bind_param("id", $user['id'], $total);
-    if ($stmt->execute()) {
-        $order_id = $stmt->insert_id;
+    // Tạo đơn hàng
+    $stmt = $conn->prepare("INSERT INTO orders (user_id, total, address, phone, payment_method, status, created_at) 
+                            VALUES (?,?,?,?,?,'pending',NOW())");
+    $stmt->bind_param("idsss", $user_id, $total, $address, $phone, $payment);
+    $stmt->execute();
+    $order_id = $stmt->insert_id;
 
-        // Thêm chi tiết sản phẩm
-        foreach ($_SESSION['cart'] as $id => $qty) {
-            $stmt = $conn->prepare("SELECT price FROM products WHERE id=?");
-            $stmt->bind_param("i", $id);
-            $stmt->execute();
-            $product = $stmt->get_result()->fetch_assoc();
+    // Thêm chi tiết đơn hàng
+    foreach ($_SESSION['cart'] as $id => $qty) {
+        $stmt = $conn->prepare("SELECT price FROM products WHERE id=?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $p = $stmt->get_result()->fetch_assoc();
+        $price = $p['price'];
 
-            $price = $product['price'];
-            $stmt2 = $conn->prepare("INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?,?,?,?)");
-            $stmt2->bind_param("iiid", $order_id, $id, $qty, $price);
-            $stmt2->execute();
-
-            // Trừ số lượng trong kho
-            $conn->query("UPDATE products SET stock = stock - $qty WHERE id=$id");
-        }
-
-        // Xóa giỏ hàng
-        unset($_SESSION['cart']);
-        $success = "Đặt hàng thành công! Mã đơn hàng: #$order_id";
-    } else {
-        $error = "Lỗi khi đặt hàng!";
+        $stmt2 = $conn->prepare("INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?,?,?,?)");
+        $stmt2->bind_param("iiid", $order_id, $id, $qty, $price);
+        $stmt2->execute();
     }
+
+    // Xóa giỏ hàng sau khi đặt
+    unset($_SESSION['cart']);
+
+    // Giao diện thông báo đẹp
+    echo "
+    <div class='container my-5'>
+      <div class='card shadow-lg border-success'>
+        <div class='card-body text-center'>
+          <h3 class='text-success'>✅ Đặt hàng thành công!</h3>
+          <p class='lead'>Cảm ơn bạn <b>" . htmlspecialchars($full_name) . "</b> đã mua sắm tại cửa hàng.</p>
+          <p>Mã đơn hàng của bạn: <b>#{$order_id}</b></p>
+          <a href='products.php' class='btn btn-primary mt-3'>Tiếp tục mua sắm</a>
+          <a href='orders.php' class='btn btn-outline-success mt-3'>Xem đơn hàng của tôi</a>
+        </div>
+      </div>
+    </div>";
+    exit;
 }
 ?>
 <!DOCTYPE html>
@@ -77,53 +82,37 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
-<div class="container my-5" style="max-width:700px;">
-  <h2>💳 Thanh toán</h2>
-
-  <?php if($error): ?><div class="alert alert-danger"><?= $error ?></div><?php endif; ?>
-  <?php if($success): ?><div class="alert alert-success"><?= $success ?></div>
-    <a href="account/orders.php" class="btn btn-primary mt-3">Xem đơn hàng</a>
-  <?php else: ?>
-
-  <form method="POST">
-    <div class="mb-3">
-      <label>Email</label>
-      <input type="text" class="form-control" value="<?= $user['email'] ?>" disabled>
+<div class="container my-5">
+  <h2>🛒 Thanh toán</h2>
+  <form method="POST" class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">Họ tên</label>
+      <input type="text" class="form-control" value="<?= htmlspecialchars($full_name) ?>" readonly>
     </div>
-    <div class="mb-3">
-      <label>Số điện thoại</label>
-      <input type="text" name="phone" value="<?= $user['phone'] ?? '' ?>" class="form-control" required>
+    <div class="col-md-6">
+      <label class="form-label">Email</label>
+      <input type="email" class="form-control" value="<?= htmlspecialchars($email) ?>" readonly>
     </div>
-    <div class="mb-3">
-      <label>Địa chỉ nhận hàng</label>
-      <textarea name="address" class="form-control" required><?= $user['address'] ?? '' ?></textarea>
+    <div class="col-md-6">
+      <label class="form-label">Số điện thoại</label>
+      <input type="text" name="phone" class="form-control" required>
     </div>
-    <div class="mb-3">
-      <label>Phương thức thanh toán</label>
+    <div class="col-md-6">
+      <label class="form-label">Địa chỉ giao hàng</label>
+      <input type="text" name="address" class="form-control" required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Phương thức thanh toán</label>
       <select name="payment" class="form-select" required>
-        <option value="COD">Thanh toán khi nhận hàng (COD)</option>
-        <option value="Online">Thanh toán Online</option>
+        <option value="COD">💵 Thanh toán khi nhận hàng</option>
+        <option value="Bank">🏦 Chuyển khoản ngân hàng</option>
+        <option value="Momo">📱 Ví MoMo</option>
       </select>
     </div>
-
-    <h4 class="text-danger">Tổng tiền: 
-      <?php
-        $total = 0;
-        foreach ($_SESSION['cart'] as $id => $qty) {
-          $stmt = $conn->prepare("SELECT price FROM products WHERE id=?");
-          $stmt->bind_param("i", $id);
-          $stmt->execute();
-          $product = $stmt->get_result()->fetch_assoc();
-          $total += $product['price'] * $qty;
-        }
-        echo number_format($total,0,',','.') . " VND";
-      ?>
-    </h4>
-    
-
-    <button class="btn btn-success w-100 mt-3">Xác nhận đặt hàng</button>
+    <div class="col-md-12">
+      <button type="submit" name="checkout" class="btn btn-success w-100">Xác nhận đặt hàng</button>
+    </div>
   </form>
-  <?php endif; ?>
 </div>
 </body>
 </html>

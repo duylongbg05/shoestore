@@ -2,63 +2,16 @@
 session_start();
 include("../configs/db.php");
 
-// Thêm vào đầu file sau session_start()
-$discount = 0;
-$coupon_code = "";
-
-// Áp dụng mã giảm giá
-if (isset($_POST['apply_coupon'])) {
-    $coupon_code = strtoupper(trim($_POST['coupon']));
-    $stmt = $conn->prepare("SELECT * FROM coupons WHERE code=? AND (expiry IS NULL OR expiry >= CURDATE()) LIMIT 1");
-    $stmt->bind_param("s", $coupon_code);
-    $stmt->execute();
-    $coupon = $stmt->get_result()->fetch_assoc();
-
-    if ($coupon) {
-        // Tính giảm
-        if ($coupon['type'] == 'percent') {
-            $discount = ($total * $coupon['discount']) / 100;
-        } else {
-            $discount = $coupon['discount'];
-        }
-        $_SESSION['coupon'] = [
-          'code' => $coupon['code'],
-          'discount' => $discount
-        ];
-    } else {
-        unset($_SESSION['coupon']);
-        echo "<div class='alert alert-danger'>Mã giảm giá không hợp lệ hoặc đã hết hạn.</div>";
-    }
+// Nếu người dùng bấm "Mua ngay" thì chuyển tới checkout
+if (isset($_GET['buy']) && $_GET['buy'] == 1) {
+    header("Location: ../account/checkout.php");
+    exit;
 }
-
-// Nếu đã áp dụng coupon trước đó
-if (isset($_SESSION['coupon'])) {
-    $discount = $_SESSION['coupon']['discount'];
-    $coupon_code = $_SESSION['coupon']['code'];
-}
-
-include("../configs/db.php");
 
 // Khởi tạo giỏ hàng nếu chưa có
 if (!isset($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
-
-// Thêm vào giỏ
-if (isset($_GET['add'])) {
-    $id = intval($_GET['add']);
-    $qty = isset($_GET['qty']) ? intval($_GET['qty']) : 1;
-
-    if (!isset($_SESSION['cart'][$id])) {
-        $_SESSION['cart'][$id] = $qty;
-    } else {
-        $_SESSION['cart'][$id] += $qty;
-        
-    }
-    header("Location: cart.php");
-    exit;
-}
-
 
 // Xóa sản phẩm
 if (isset($_GET['remove'])) {
@@ -68,9 +21,19 @@ if (isset($_GET['remove'])) {
     exit;
 }
 
+// Thêm vào giỏ
+if (isset($_GET['add'])) {
+    $id = intval($_GET['add']);
+    $qty = isset($_GET['qty']) ? intval($_GET['qty']) : 1;
+    $_SESSION['cart'][$id] = ($_SESSION['cart'][$id] ?? 0) + $qty; // cộng dồn số lượng
+    header("Location: cart.php");
+    exit;
+}
+
 // Cập nhật số lượng
 if (isset($_POST['update'])) {
     foreach ($_POST['qty'] as $id => $qty) {
+        $qty = intval($qty);
         if ($qty <= 0) {
             unset($_SESSION['cart'][$id]);
         } else {
@@ -79,6 +42,58 @@ if (isset($_POST['update'])) {
     }
     header("Location: cart.php");
     exit;
+}
+
+// Tính tổng tiền trước khi áp dụng coupon
+$total = 0;
+$items = [];
+
+if (!empty($_SESSION['cart'])) {
+    foreach ($_SESSION['cart'] as $id => $qty) {
+        $stmt = $conn->prepare("SELECT * FROM products WHERE id=?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $product = $stmt->get_result()->fetch_assoc();
+        if ($product) {
+            $price = (int)$product['price'];
+            $subtotal = $price * $qty;
+            $total += $subtotal;
+            $product['qty'] = $qty;
+            $product['subtotal'] = $subtotal;
+            $items[] = $product;
+        }
+    }
+}
+
+// Giảm giá
+$discount = 0;
+$coupon_code = "";
+
+// Áp dụng coupon
+if (isset($_POST['apply_coupon'])) {
+    $coupon_code = strtoupper(trim($_POST['coupon']));
+    $stmt = $conn->prepare("SELECT * FROM coupons WHERE code=? AND (expiry IS NULL OR expiry >= CURDATE()) LIMIT 1");
+    $stmt->bind_param("s", $coupon_code);
+    $stmt->execute();
+    $coupon = $stmt->get_result()->fetch_assoc();
+
+    if ($coupon) {
+        $_SESSION['coupon'] = $coupon;
+    } else {
+        unset($_SESSION['coupon']);
+        $msg = "<div class='alert alert-danger mt-3'>❌ Mã giảm giá không hợp lệ hoặc đã hết hạn.</div>";
+    }
+}
+
+// Nếu đã có coupon thì tính giảm
+if (isset($_SESSION['coupon'])) {
+    $coupon = $_SESSION['coupon'];
+    if ($coupon['type'] === 'percent') {
+        $discount = ($total * $coupon['discount']) / 100;
+    } else {
+        $discount = $coupon['discount'];
+    }
+    $coupon_code = $coupon['code'];
 }
 ?>
 <!DOCTYPE html>
@@ -92,8 +107,8 @@ if (isset($_POST['update'])) {
 <div class="container my-5">
   <h2>🛒 Giỏ hàng của bạn</h2>
 
-  <?php if (empty($_SESSION['cart'])): ?>
-    <div class="alert alert-info">Giỏ hàng trống. <a href="products.php">Mua sắm ngay</a></div>
+  <?php if (empty($items)): ?>
+    <div class="alert alert-info">Giỏ hàng trống. <a href="../products.php">Mua sắm ngay</a></div>
   <?php else: ?>
     <form method="POST">
       <table class="table table-bordered align-middle text-center">
@@ -108,33 +123,42 @@ if (isset($_POST['update'])) {
           </tr>
         </thead>
         <tbody>
-        <?php
-        $total = 0;
-        foreach ($_SESSION['cart'] as $id => $qty):
-            $stmt = $conn->prepare("SELECT * FROM products WHERE id=?");
-            $stmt->bind_param("i", $id);
-            $stmt->execute();
-            $product = $stmt->get_result()->fetch_assoc();
-            $subtotal = $product['price'] * $qty;
-            $total += $subtotal;
-        ?>
+        <?php foreach ($items as $p): ?>
           <tr>
-            <td><img src="<?= $product['image'] ?>" width="80"></td>
-            <td><?= htmlspecialchars($product['name']) ?></td>
-            <td><?= number_format($product['price'],0,',','.') ?> VND</td>
-            <td><input type="number" name="qty[<?= $id ?>]" value="<?= $qty ?>" min="1" class="form-control w-50 mx-auto"></td>
-            <td><?= number_format($subtotal,0,',','.') ?> VND</td>
-            <td><a href="cart.php?remove=<?= $id ?>" class="btn btn-sm btn-danger">Xóa</a></td>
+            <td><img src="../<?= $p['image'] ?>" width="80"></td>
+            <td><?= htmlspecialchars($p['name']) ?></td>
+            <td><?= number_format($p['price'],0,',','.') ?> VND</td>
+            <td><input type="number" name="qty[<?= $p['id'] ?>]" value="<?= $p['qty'] ?>" min="1" class="form-control w-50 mx-auto"></td>
+            <td><?= number_format($p['subtotal'],0,',','.') ?> VND</td>
+            <td><a href="cart.php?remove=<?= $p['id'] ?>" class="btn btn-sm btn-danger">Xóa</a></td>
           </tr>
         <?php endforeach; ?>
         </tbody>
       </table>
 
-      <div class="d-flex justify-content-between">
-        <h4>Tổng: <span class="text-danger"><?= number_format($total,0,',','.') ?> VND</span></h4>
+      <!-- Coupon -->
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <input type="text" name="coupon" class="form-control" placeholder="Nhập mã giảm giá" value="<?= $coupon_code ?>">
+        </div>
+        <div class="col-md-2">
+          <button type="submit" name="apply_coupon" class="btn btn-warning w-100">Áp dụng</button>
+        </div>
+      </div>
+      <?= $msg ?? "" ?>
+
+      <!-- Tổng tiền -->
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h5>Tạm tính: <?= number_format($total,0,',','.') ?> VND</h5>
+          <?php if ($discount > 0): ?>
+            <h5>Giảm giá: -<?= number_format($discount,0,',','.') ?> VND (<?= $coupon_code ?>)</h5>
+          <?php endif; ?>
+          <h4>Tổng thanh toán: <span class="text-danger"><?= number_format($total - $discount,0,',','.') ?> VND</span></h4>
+        </div>
         <div>
           <button type="submit" name="update" class="btn btn-primary">Cập nhật</button>
-          <a href="checkout.php" class="btn btn-success">Thanh toán</a>
+          <a href="../account/checkout.php" class="btn btn-success">Thanh toán</a>
         </div>
       </div>
     </form>
