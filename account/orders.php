@@ -1,26 +1,21 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) session_start();
 include("../configs/db.php");
 
-// Nếu chưa đăng nhập thì chuyển về login
-if (!isset($_SESSION['username'])) {
+// Nếu chưa đăng nhập thì chuyển sang login
+if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
-    exit;
+    exit();
 }
 
-// Lấy thông tin user
-$email = $_SESSION['username'];
-$stmt = $conn->prepare("SELECT * FROM users WHERE email=? LIMIT 1");
-$stmt->bind_param("s", $email);
-$stmt->execute();
-$user = $stmt->get_result()->fetch_assoc();
+$user_id = $_SESSION['user_id'];
 
 // Lấy danh sách đơn hàng của user
-$sql = "SELECT * FROM orders WHERE user_id=? ORDER BY id DESC";
+$sql = "SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC";
 $stmt = $conn->prepare($sql);
-$stmt->bind_param("i", $user['id']);
+$stmt->bind_param("i", $user_id);
 $stmt->execute();
-$orders = $stmt->get_result();
+$result = $stmt->get_result();
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -30,87 +25,56 @@ $orders = $stmt->get_result();
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
+<?php include("../layout/header.php") ?>
 <div class="container my-5">
-  <h2>📦 Đơn hàng của tôi</h2>
+  <h2 class="mb-4 text-center">📦 Đơn hàng của tôi</h2>
 
-  <?php if($orders->num_rows == 0): ?>
-    <div class="alert alert-info">Bạn chưa có đơn hàng nào. <a href="../products.php">Mua sắm ngay</a></div>
-  <?php else: ?>
-    <table class="table table-bordered bg-white">
+  <?php if ($result && $result->num_rows > 0): ?>
+    <table class="table table-bordered table-striped text-center align-middle shadow">
       <thead class="table-dark">
         <tr>
           <th>Mã đơn</th>
           <th>Ngày đặt</th>
           <th>Tổng tiền</th>
           <th>Trạng thái</th>
-          <th>Chi tiết</th>
         </tr>
       </thead>
       <tbody>
-        <?php while($row = $orders->fetch_assoc()): ?>
-        <tr>
-          <td>#<?= $row['id'] ?></td>
-          <td><?= $row['created_at'] ?></td>
-          <td><?= number_format($row['total'],0,',','.') ?> VND</td>
-          <td>
-            <?php
-              $badge = "secondary";
-              if ($row['status']=="Chờ duyệt") $badge="warning";
-              if ($row['status']=="Đang giao") $badge="info";
-              if ($row['status']=="Hoàn tất") $badge="success";
-              if ($row['status']=="Hủy") $badge="danger";
-            ?>
-            <span class="badge bg-<?= $badge ?>"><?= $row['status'] ?></span>
-          </td>
-          <td>
-            <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#detail<?= $row['id'] ?>">Xem</button>
-          </td>
-        </tr>
+        <?php while ($row = $result->fetch_assoc()): ?>
+          <tr>
+            <td>#<?= $row['id'] ?></td>
+            <td><?= $row['created_at'] ?></td>
+           <?php
+$order_id = $row['id'];
+$sql_items = "SELECT SUM(price * quantity) AS total FROM order_items WHERE order_id = $order_id";
+$total_res = $conn->query($sql_items);
+$total_row = $total_res->fetch_assoc();
+$total = $total_row['total'] ?? 0;
+?>
+<td><?= number_format($total, 0, ',', '.') ?> VND</td>
 
-        <!-- Modal chi tiết đơn hàng -->
-        <div class="modal fade" id="detail<?= $row['id'] ?>" tabindex="-1">
-          <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-              <div class="modal-header">
-                <h5 class="modal-title">Chi tiết đơn hàng #<?= $row['id'] ?></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-              </div>
-              <div class="modal-body">
-                <table class="table">
-                  <thead>
-                    <tr>
-                      <th>Sản phẩm</th>
-                      <th>Số lượng</th>
-                      <th>Giá</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <?php
-                      $items = $conn->query("SELECT oi.*, p.name FROM order_items oi 
-                                              LEFT JOIN products p ON oi.product_id=p.id 
-                                              WHERE order_id=".$row['id']);
-                      while($it=$items->fetch_assoc()):
-                    ?>
-                      <tr>
-                        <td><?= htmlspecialchars($it['name']) ?></td>
-                        <td><?= $it['quantity'] ?></td>
-                        <td><?= number_format($it['price'],0,',','.') ?> VND</td>
-                      </tr>
-                    <?php endwhile; ?>
-                  </tbody>
-                </table>
-              </div>
-              <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
-              </div>
-            </div>
-          </div>
-        </div>
+            <td>
+              <?php
+              switch ($row['status']) {
+                case 'pending': echo '<span class="badge bg-warning">⏳ Chờ xác nhận</span>'; break;
+                case 'processing': echo '<span class="badge bg-info">📦 Chờ lấy hàng</span>'; break;
+                case 'shipping': echo '<span class="badge bg-primary">🚚 Đang giao</span>'; break;
+                case 'completed': echo '<span class="badge bg-success">✅ Đã giao</span>'; break;
+                case 'returned': echo '<span class="badge bg-secondary">↩️ Trả hàng</span>'; break;
+                case 'canceled': echo '<span class="badge bg-danger">❌ Đã hủy</span>'; break;
+                default: echo '<span class="badge bg-dark">Không rõ</span>';
+              }
+              ?>
+            </td>
+          </tr>
         <?php endwhile; ?>
       </tbody>
     </table>
+  <?php else: ?>
+    <div class="alert alert-info text-center">Bạn chưa có đơn hàng nào.</div>
   <?php endif; ?>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<?php include("../layout/footer.php") ?>
+<?php include("../layout/header.php") ?>
 </body>
 </html>

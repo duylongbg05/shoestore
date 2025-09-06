@@ -18,6 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $stmt->execute();
     $user = $stmt->get_result()->fetch_assoc();
 
+    // ⚠️ Hiện tại so sánh plain-text, bạn có thể nâng cấp thành password_hash sau
     if ($user && $user['password'] == $password) {
         $_SESSION['username'] = $user['email'];
         $_SESSION['role'] = $user['role']; // admin hoặc user

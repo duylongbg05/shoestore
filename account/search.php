@@ -1,6 +1,6 @@
 <?php
 session_start();
-include("configs/db.php");
+include("../configs/db.php");
 
 // Lấy tham số tìm kiếm
 $q      = isset($_GET['q']) ? trim($_GET['q']) : "";

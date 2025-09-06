@@ -1,9 +1,10 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) session_start();
+include(__DIR__ . "/../configs/db.php");
 
 $base_url = '/shoe_store';
 
-// Hiển thị tên
+// Hiển thị tên user
 $display_name = isset($_SESSION['full_name']) && $_SESSION['full_name'] !== '' 
     ? $_SESSION['full_name'] 
     : (isset($_SESSION['username']) ? $_SESSION['username'] : 'Tài khoản');
@@ -16,6 +17,7 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
 ?>
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top shadow-sm" style="z-index:3000;">
   <div class="container">
+    <!-- Logo -->
     <a class="navbar-brand fw-bold" href="<?= $base_url ?>/index.php">
       <i class="bi bi-bag-check"></i> Shoe Store
     </a>
@@ -25,16 +27,97 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
     </button>
 
     <div class="collapse navbar-collapse" id="mainNavbar">
+      <!-- Menu -->
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item"><a class="nav-link" href="<?= $base_url ?>/account/products.php">Sản phẩm</a></li>
+
+        <!-- Phụ kiện -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            Phụ kiện
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="<?= $base_url ?>/functions/phukien.php?type=balo">Balo</a></li>
+            <li><a class="dropdown-item" href="<?= $base_url ?>/functions/phukien.php?type=charm">Charm</a></li>
+            <li><a class="dropdown-item" href="<?= $base_url ?>/functions/phukien.php?type=lotde">Lót đế</a></li>
+            <li><a class="dropdown-item" href="<?= $base_url ?>/functions/phukien.php?type=daygiay">Dây giày</a></li>
+            <li><a class="dropdown-item" href="<?= $base_url ?>/functions/phukien.php?type=gaubong">Gấu bông</a></li>
+            <li><a class="dropdown-item" href="<?= $base_url ?>/functions/phukien.php?type=xitkhumui">Xịt khử mùi</a></li>
+          </ul>
+        </li>
+
+        <!-- Nam -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Nam</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="<?= $base_url ?>/functions/Men.php?type=giaytay">Giầy tây</a></li>
+            <li><a class="dropdown-item" href="<?= $base_url ?>/functions/Men.php?type=giaythethao">Giầy thể thao</a></li>
+            <li><a class="dropdown-item" href="<?= $base_url ?>/functions/Men.php?type=dep">Dép</a></li>
+            <li><a class="dropdown-item" href="<?= $base_url ?>/functions/phukien.php?type=balo">Balo</a></li>
+          </ul>
+        </li>
+
+        <!-- Nữ -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Nữ</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#">Giày Cao Gót</a></li>
+            <li><a class="dropdown-item" href="#">Giày Thể Thao</a></li>
+            <li><a class="dropdown-item" href="#">Giày Chạy Bộ & Đi Bộ</a></li>
+            <li><a class="dropdown-item" href="#">Giày Búp Bê</a></li>
+            <li><a class="dropdown-item" href="#">Balo</a></li>
+            <li><a class="dropdown-item" href="#">Túi Xách - Ví</a></li>
+          </ul>
+        </li>
+
+        <!-- Giới thiệu + Liên hệ -->
         <li class="nav-item"><a class="nav-link" href="<?= $base_url ?>/functions/about.php">Giới thiệu</a></li>
         <li class="nav-item"><a class="nav-link" href="<?= $base_url ?>/functions/contact.php">Liên hệ</a></li>
       </ul>
 
+      <!-- Bộ lọc sản phẩm -->
+      <div class="dropdown me-3">
+        <button class="btn btn-sm btn-outline-warning dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="bi bi-funnel"></i> Lọc
+        </button>
+        <div class="dropdown-menu dropdown-menu-end p-3 shadow" style="min-width: 250px;">
+          <form method="GET" action="<?= $base_url ?>/functions/products.php">
+            <div class="mb-2">
+              <label class="form-label small mb-1">Danh mục</label>
+              <select name="category" class="form-select form-select-sm">
+                <option value="0">Tất cả</option>
+                <?php
+                  $cate = $conn->query("SELECT * FROM categories");
+                  while ($c = $cate->fetch_assoc()):
+                ?>
+                  <option value="<?= $c['id'] ?>" <?= (isset($_GET['category']) && $_GET['category']==$c['id']) ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($c['name']) ?>
+                  </option>
+                <?php endwhile; ?>
+              </select>
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label small mb-1">Sắp xếp</label>
+              <select name="sort" class="form-select form-select-sm">
+                <option value="">Mặc định</option>
+                <option value="price_asc" <?= (isset($_GET['sort']) && $_GET['sort']=="price_asc")?"selected":"" ?>>Giá ↑</option>
+                <option value="price_desc" <?= (isset($_GET['sort']) && $_GET['sort']=="price_desc")?"selected":"" ?>>Giá ↓</option>
+                <option value="newest" <?= (isset($_GET['sort']) && $_GET['sort']=="newest")?"selected":"" ?>>Mới nhất</option>
+                <option value="oldest" <?= (isset($_GET['sort']) && $_GET['sort']=="oldest")?"selected":"" ?>>Cũ nhất</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-sm btn-warning w-100">
+              <i class="bi bi-check2"></i> Áp dụng
+            </button>
+          </form>
+        </div>
+      </div>
+
       <!-- Tìm kiếm -->
-      <form class="d-flex me-3" method="GET" action="<?= $base_url ?>/search.php">
-        <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Tìm sản phẩm...">
-        <button class="btn btn-outline-light btn-sm">Tìm</button>
+      <form class="d-flex me-3" action="<?= $base_url ?>../account/products.php" method="get">
+        <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Bạn cần tìm gì?" aria-label="Search" value="<?= isset($_GET['q']) ? htmlspecialchars($_GET['q']) : '' ?>">
+        <button class="btn btn-sm btn-outline-light" type="submit"><i class="bi bi-search"></i></button>
       </form>
 
       <!-- Giỏ hàng -->

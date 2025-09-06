@@ -3,15 +3,16 @@ session_start();
 include("../configs/db.php");
 
 // Nếu chưa đăng nhập thì quay về login
-if (!isset($_SESSION['username'])) {
+if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit;
 }
 
-// Lấy thông tin user từ DB
-$email = $_SESSION['username'];
-$stmt = $conn->prepare("SELECT * FROM users WHERE email=? LIMIT 1");
-$stmt->bind_param("s", $email);
+$user_id = $_SESSION['user_id'];
+
+// Lấy thông tin user
+$stmt = $conn->prepare("SELECT * FROM users WHERE id=? LIMIT 1");
+$stmt->bind_param("i", $user_id);
 $stmt->execute();
 $user = $stmt->get_result()->fetch_assoc();
 
@@ -21,8 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $phone    = trim($_POST['phone']);
     $address  = trim($_POST['address']);
 
-    $stmt = $conn->prepare("UPDATE users SET password=?, phone=?, address=? WHERE email=?");
-    $stmt->bind_param("ssss", $day_of_birth, $phone, $address, $email);
+    $stmt = $conn->prepare("UPDATE users SET day_of_birth=?, phone=?, address=? WHERE id=?");
+    $stmt->bind_param("sssi", $day_of_birth, $phone, $address, $user_id);
     if ($stmt->execute()) {
         $msg = "Cập nhật thành công!";
     } else {
@@ -51,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
       </div>
       <div class="mb-3">
         <label>Ngày sinh</label>
-        <input type="date" name="day_of_birth" value="<?= $user['day_of_birth'] ?>" class="form-control" required>
+        <input type="date" name="day_of_birth" value="<?= $user['day_of_birth'] ?>" class="form-control">
       </div>
       <div class="mb-3">
         <label>Số điện thoại</label>
@@ -65,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     </form>
 
     <a href="orders.php" class="btn btn-outline-primary w-100 mt-3">📦 Xem đơn hàng</a>
-    <a href="../logout.php" class="btn btn-outline-danger w-100 mt-2">🚪 Đăng xuất</a>
+    <a href="../account/logout.php" class="btn btn-outline-danger w-100 mt-2">🚪 Đăng xuất</a>
   </div>
 </div>
   <?php include("../layout/footer.php") ?>

@@ -6,6 +6,7 @@
 </head>
 <body>
 <?php include("../layout/header.php"); ?>
+
 <div class="about-page">
 
   <!-- Hero Section -->
