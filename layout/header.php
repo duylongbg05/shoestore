@@ -60,12 +60,12 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Nữ</a>
           <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="#">Giày Cao Gót</a></li>
-            <li><a class="dropdown-item" href="#">Giày Thể Thao</a></li>
-            <li><a class="dropdown-item" href="#">Giày Chạy Bộ & Đi Bộ</a></li>
-            <li><a class="dropdown-item" href="#">Giày Búp Bê</a></li>
-            <li><a class="dropdown-item" href="#">Balo</a></li>
-            <li><a class="dropdown-item" href="#">Túi Xách - Ví</a></li>
+            <li><a class="dropdown-item" href="<?= $base_url ?>/functions/Women.php?type=giaycaogot">Giầy cao gót</a></li>
+            <li><a class="dropdown-item" href="<?= $base_url ?>/functions/Women.php?type=giaythethao">Giầy thể thao</a></li>
+            <li><a class="dropdown-item" href="<?= $base_url ?>/functions/Women.php?type=giaychaybodibo">Giầy chạy bộ % đi bộ</a></li>
+            <li><a class="dropdown-item" href="<?= $base_url ?>/functions/Women.php?type=giaybupbe">Giầy búp bê</a></li>
+            <li><a class="dropdown-item" href="<?= $base_url ?>/functions/phukien.php?type=balo">Balo</a></li>
+            <li><a class="dropdown-item" href="<?= $base_url ?>/functions/Women.php?type=tuixachvi">Túi xách - Ví</a></li>
           </ul>
         </li>
 

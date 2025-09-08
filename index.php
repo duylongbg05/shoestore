@@ -14,7 +14,7 @@ $offset = ($page - 1) * $limit;
 
 // Lấy sản phẩm theo trang, KHÔNG lấy phụ kiện (id từ 5 đến 10)
 $sql = "SELECT * FROM products 
-        WHERE category_id NOT BETWEEN 5 AND 13
+        WHERE category_id NOT BETWEEN 5 AND 18
         ORDER BY created_at DESC 
         LIMIT $limit OFFSET $offset";
 $result = $conn->query($sql);
