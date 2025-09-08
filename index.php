@@ -14,7 +14,7 @@ $offset = ($page - 1) * $limit;
 
 // Lấy sản phẩm theo trang, KHÔNG lấy phụ kiện (id từ 5 đến 10)
 $sql = "SELECT * FROM products 
-        WHERE category_id NOT BETWEEN 5 AND 18
+        WHERE category_id
         ORDER BY created_at DESC
         LIMIT $limit OFFSET $offset";
 $result = $conn->query($sql);
@@ -109,7 +109,7 @@ $totalPages = ceil($totalProducts / $limit);
                 style="height:200px; object-fit:cover;">
 
           <div class="card-body d-flex flex-column">
-            <h5 class="card-title"><?= htmlspecialchars($row['name']) ?></h5>
+            <a href="./pages/product_detail.php?id=<?= $row['id'] ?>" class="card-title"><?= htmlspecialchars($row['name']) ?></a>
             <p class="card-text text-danger fw-bold">
               <?= number_format($row['price'], 0, ',', '.') ?> VND
             </p>
@@ -118,7 +118,7 @@ $totalPages = ceil($totalProducts / $limit);
             </p>
             <div class="mt-auto d-flex justify-content-between">
               <a href="./pages/product_detail.php?id=<?= $row['id'] ?>" class="btn btn-sm btn-outline-primary">
-                <i class="bi bi-eye"></i> Xem
+                <i class="bi bi-eye"></i> Mua ngay
               </a>
               <a href="./pages/cart.php?add=<?= $row['id'] ?>" class="btn btn-sm btn-success">
                 <i class="bi bi-cart-plus"></i> Thêm giỏ

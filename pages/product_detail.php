@@ -42,6 +42,7 @@ $result = $conn->query($sql);
 </head>
 <body>
 <?php include("../layout/header.php") ?>
+
 <div class="container my-5">
   <h2 class="text-center mb-4">Danh sách sản phẩm</h2>
 

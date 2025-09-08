@@ -30,6 +30,9 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
       <!-- Menu -->
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
 
+
+         <li class="nav-item"><a class="nav-link" href="<?= $base_url ?>/pages/products.php">Tất cả sản phẩm</a></li>
+
         <!-- Phụ kiện -->
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">

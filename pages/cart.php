@@ -108,7 +108,7 @@ if (isset($_SESSION['coupon'])) {
   <h2>🛒 Giỏ hàng của bạn</h2>
 
   <?php if (empty($items)): ?>
-    <div class="alert alert-info">Giỏ hàng trống. <a href="../products.php">Mua sắm ngay</a></div>
+    <div class="alert alert-info">Giỏ hàng trống. <a href="../pages/products.php">Mua sắm ngay</a></div>
   <?php else: ?>
     <form method="POST">
       <table class="table table-bordered align-middle text-center">
