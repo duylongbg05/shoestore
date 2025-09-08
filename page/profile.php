@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     </form>
 
     <a href="orders.php" class="btn btn-outline-primary w-100 mt-3">📦 Xem đơn hàng</a>
-    <a href="../account/logout.php" class="btn btn-outline-danger w-100 mt-2">🚪 Đăng xuất</a>
+    <a href="../pages/logout.php" class="btn btn-outline-danger w-100 mt-2">🚪 Đăng xuất</a>
   </div>
 </div>
   <?php include("../layout/footer.php") ?>

@@ -4,7 +4,7 @@ include("../configs/db.php");
 
 // Chỉ admin mới được vào
 if (!isset($_SESSION['username']) || $_SESSION['role'] !== 'admin') {
-    header("Location: ../account/login.php");
+    header("Location: ../pages/login.php");
     exit;
 }
 

@@ -4,7 +4,7 @@ include("../configs/db.php");
 
 // Kiểm tra giỏ hàng
 if (!isset($_SESSION['cart']) || empty($_SESSION['cart'])) {
-    header("Location: ../account/checkout.php");
+    header("Location: ../pages/checkout.php");
     exit;
 }
 

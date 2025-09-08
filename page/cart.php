@@ -4,7 +4,7 @@ include("../configs/db.php");
 
 // Nếu người dùng bấm "Mua ngay" thì chuyển tới checkout
 if (isset($_GET['buy']) && $_GET['buy'] == 1) {
-    header("Location: ../account/checkout.php");
+    header("Location: ../pages/checkout.php");
     exit;
 }
 
@@ -158,7 +158,7 @@ if (isset($_SESSION['coupon'])) {
         </div>
         <div>
           <button type="submit" name="update" class="btn btn-primary">Cập nhật</button>
-          <a href="../account/checkout.php" class="btn btn-success">Thanh toán</a>
+          <a href="../pages/checkout.php" class="btn btn-success">Thanh toán</a>
         </div>
       </div>
     </form>

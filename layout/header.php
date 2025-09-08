@@ -115,13 +115,13 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
       </div>
 
       <!-- Tìm kiếm -->
-      <form class="d-flex me-3" action="<?= $base_url ?>../account/products.php" method="get">
+      <form class="d-flex me-3" action="<?= $base_url ?>../pages/products.php" method="get">
         <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Bạn cần tìm gì?" aria-label="Search" value="<?= isset($_GET['q']) ? htmlspecialchars($_GET['q']) : '' ?>">
         <button class="btn btn-sm btn-outline-light" type="submit"><i class="bi bi-search"></i></button>
       </form>
 
       <!-- Giỏ hàng -->
-      <a href="<?= $base_url ?>/account/cart.php" class="text-light position-relative me-3 fs-5" title="Giỏ hàng">
+      <a href="<?= $base_url ?>/pages/cart.php" class="text-light position-relative me-3 fs-5" title="Giỏ hàng">
         <i class="bi bi-cart3"></i>
         <?php if ($cart_count > 0): ?>
           <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
@@ -139,16 +139,16 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
           </a>
           <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="accountDropdown">
             <?php if (isset($_SESSION['username'])): ?>
-              <li><a class="dropdown-item" href="<?= $base_url ?>/account/profile.php">👤 Thông tin cá nhân</a></li>
-              <li><a class="dropdown-item" href="<?= $base_url ?>/account/orders.php">📦 Đơn hàng</a></li>
+              <li><a class="dropdown-item" href="<?= $base_url ?>/pages/profile.php">👤 Thông tin cá nhân</a></li>
+              <li><a class="dropdown-item" href="<?= $base_url ?>/pages/orders.php">📦 Đơn hàng</a></li>
               <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item text-danger" href="<?= $base_url ?>/admin/dashboard.php">⚙️ Quản trị Admin</a></li>
               <?php endif; ?>
-              <li><a class="dropdown-item" href="<?= $base_url ?>/account/logout.php">🚪 Đăng xuất</a></li>
+              <li><a class="dropdown-item" href="<?= $base_url ?>/pages/logout.php">🚪 Đăng xuất</a></li>
             <?php else: ?>
-              <li><a class="dropdown-item" href="<?= $base_url ?>/account/login.php">🔑 Đăng nhập</a></li>
-              <li><a class="dropdown-item" href="<?= $base_url ?>/account/register.php">📝 Đăng ký</a></li>
+              <li><a class="dropdown-item" href="<?= $base_url ?>/pages/login.php">🔑 Đăng nhập</a></li>
+              <li><a class="dropdown-item" href="<?= $base_url ?>/pages/register.php">📝 Đăng ký</a></li>
             <?php endif; ?>
           </ul>
         </li>
